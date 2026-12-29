@@ -2,13 +2,13 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL,
+    baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8080",
     headers: {
         "Content-Type": "application/json",
     },
 });
 
-// Attach JWT to every request when logged in.
+// Attach JWT to every request
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem("hirecrux_token");
 
@@ -49,7 +49,7 @@ export const jobApi = {
     }) => api.get("/api/job/searchJob", { params }),
 };
 
-// Candidate profile
+// Candidate Profile
 export const candidateApi = {
     create: (data: unknown) =>
         api.post("/api/candidate-profile/create", data),
@@ -61,7 +61,6 @@ export const candidateApi = {
         api.put("/api/candidate-profile/updateProfile", data),
 };
 
-// Applications
 // Applications
 export const applicationApi = {
     create: (data: { jobId: number }) =>
@@ -83,51 +82,37 @@ export const applicationApi = {
         api.get("/api/application/all"),
 };
 
-
+// Interviews
 export const interviewApi = {
-    schedule: (data: {
-        applicationId: number;
-        interviewerId: number;
-        interviewAt: string;
-        interviewMode: "ONLINE" | "OFFLINE" | "PHONE";
-        interviewRound: "HR" | "TECHNICAL" | "MANAGER" | "FINAL";
-        meetingLink?: string;
-        location?: string;
-        notes?: string;
-    }) => api.post("/api/interview/schedule-interview", data),
+    schedule: (data: unknown) =>
+        api.post("/api/interview/schedule-interview", data),
 
-    getById: (interviewId: number) =>
-        api.get(`/api/interview/${interviewId}`),
+    getById: (id: number) =>
+        api.get(`/api/interview/${id}`),
 
     getMine: () =>
         api.get("/api/interview/getMyInterviews"),
 
-    accept: (interviewId: number) =>
-        api.put(`/api/interview/acceptInterview/${interviewId}`),
+    accept: (id: number) =>
+        api.put(`/api/interview/acceptInterview/${id}`),
 
-    reject: (interviewId: number) =>
-        api.put(`/api/interview/rejectInterview/${interviewId}`),
+    reject: (id: number) =>
+        api.put(`/api/interview/rejectInterview/${id}`),
 
-    complete: (
-        interviewId: number,
-        data: { interviewResult: "PASSED" | "FAILED" | "ON_HOLD" }
-    ) =>
-        api.put(
-            `/api/interview/completeInterview/${interviewId}`,
-            data
-        ),
+    complete: (id: number, data: unknown) =>
+        api.put(`/api/interview/completeInterview/${id}`, data),
 
-    cancel: (interviewId: number) =>
-        api.put(`/api/interview/cancelInterview/${interviewId}`),
+    cancel: (id: number) =>
+        api.put(`/api/interview/cancelInterview/${id}`),
 
     getDashboard: () =>
         api.get("/api/interview/dashboard"),
 };
 
-
 // Notifications
 export const notificationApi = {
-    getMine: () => api.get("/api/notification/myNotification"),
+    getMine: () =>
+        api.get("/api/notification/myNotification"),
 
     markAsRead: (id: number) =>
         api.put(`/api/notification/markAsRead/${id}`),
@@ -136,6 +121,102 @@ export const notificationApi = {
         api.post("/api/notification/create-notification", data),
 };
 
+// Assessments
+export const assessmentApi = {
+    create: (data: unknown) =>
+        api.post("/api/assessment/create-assessment", data),
+
+    update: (id: number, data: unknown) =>
+        api.put(`/api/assessment/update-assessment/${id}`, data),
+
+    publish: (id: number) =>
+        api.put(`/api/assessment/publish-assessment/${id}`),
+
+    close: (id: number) =>
+        api.put(`/api/assessment/close-assessment/${id}`),
+
+    // HR: assessments created by logged-in HR
+    getMyAssessments: () =>
+        api.get("/api/assessment/my-assessments"),
+
+    // Candidate: assessments assigned to logged-in candidate
+    getCandidateAssessments: () =>
+        api.get("/api/assessment/candidate/my-assessment"),
+};
+
+// Assessment Questions
+export const assessmentQuestionApi = {
+    add: (assessmentId: number, data: unknown) =>
+        api.post(
+            `/api/assessmentQuestion/add-questions/${assessmentId}`,
+            data
+        ),
+
+    getByAssessment: (assessmentId: number) =>
+        api.get(`/api/assessmentQuestion/${assessmentId}/questions`),
+
+    update: (
+        assessmentId: number,
+        questionId: number,
+        data: unknown
+    ) =>
+        api.put(
+            `/api/assessmentQuestion/updateQuestion/${assessmentId}/${questionId}`,
+            data
+        ),
+
+    delete: (assessmentId: number, questionId: number) =>
+        api.delete(
+            `/api/assessmentQuestion/${assessmentId}/questions/${questionId}`
+        ),
+};
+
+// Assign Assessments
+export const assignAssessmentApi = {
+    assign: (data: unknown) =>
+        api.post("/api/assign-assessment/assign", data),
+};
+
+// Assessment Attempts
+export const assessmentAttemptApi = {
+    start: (data: { assignmentId: number }) =>
+        api.post("/api/assessment-attempt/start-assessment", data),
+
+    submit: (data: { attemptId: number }) =>
+        api.post("/api/assessment-attempt/submit-assessment", data),
+
+    submitAnswer: (data: {
+        attemptId: number;
+        questionId: number;
+        selectedAnswer: string;
+    }) =>
+        api.post("/api/assessment-answers/submit-answer", data),
+
+    getMyResult: (attemptId: number) =>
+        api.get(`/api/assessment-attempt/my-result/${attemptId}`),
+
+    getSavedAnswers: (attemptId: number) =>
+        api.get(`/api/assessment-attempt/${attemptId}/saved-answers`),
+};
+
+// Assessment Results - HR
+export const assessmentResultsApi = {
+    getByAssessment: (assessmentId: number) =>
+        api.get(`/api/assessment-results/${assessmentId}`),
+
+    getAttemptAnswers: (attemptId: number) =>
+        api.get(`/api/assessment-results/attempts/${attemptId}/answers`),
+
+    evaluateAttempt: (
+        attemptId: number,
+        data: {
+            evaluations?: { questionId: number; marksObtained: number }[];
+            resultOverride?: string | null;
+        }
+    ) => api.put(`/api/assessment-results/attempts/${attemptId}/evaluate`, data),
+};
+
+// Common API error handling
 export function getApiErrorMessage(error: unknown): {
     message: string;
     status?: number;
@@ -158,7 +239,10 @@ export function getApiErrorMessage(error: unknown): {
         } else if (data && typeof data === "object") {
             if (typeof data.message === "string" && data.message.trim()) {
                 message = data.message;
-            } else if (typeof data.error === "string" && data.error.trim()) {
+            } else if (
+                typeof data.error === "string" &&
+                data.error.trim()
+            ) {
                 message = data.error;
             } else if (data.errors) {
                 message =
@@ -188,10 +272,14 @@ export function getApiErrorMessage(error: unknown): {
     }
 
     return {
-        message: error instanceof Error ? error.message : "An unexpected error occurred.",
+        message:
+            error instanceof Error
+                ? error.message
+                : "An unexpected error occurred.",
     };
 }
 
+// Global API error event
 api.interceptors.response.use(
     (response) => response,
     (error: unknown) => {

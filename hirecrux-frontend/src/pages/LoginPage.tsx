@@ -1,7 +1,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowRight, Eye, EyeOff, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import hirecruxLogo from "../assets/hirecruxLogo.png";
 import { authApi } from "../lib/api";
 import "./AuthPage.css";
 import "./LoginPage.css";
@@ -51,7 +52,9 @@ export default function LoginPage() {
         <main className="auth-page login-page" >
             <section className="auth-visual">
                 <Link to="/login" className="brand">
-                    <span className="brand-mark"><Sparkles size={22} /></span>
+                    <span className="brand-mark">
+                        <img src={hirecruxLogo} alt="HireCrux Logo" />
+                    </span>
                     <span>HireCrux</span>
                 </Link>
 
@@ -76,7 +79,7 @@ export default function LoginPage() {
                         <div className="orbit orbit-one" />
                         <div className="orbit orbit-two" />
                         <div className="orbit-core">
-                            <Sparkles size={36} />
+                            <img src={hirecruxLogo} alt="HireCrux Logo" />
                         </div>
                         <span className="orbit-chip chip-one">Talent</span>
                         <span className="orbit-chip chip-two">Potential</span>
@@ -92,7 +95,9 @@ export default function LoginPage() {
             <section className="auth-form-panel">
                 <div className="auth-form-wrap">
                     <div className="mobile-brand brand">
-                        <span className="brand-mark"><Sparkles size={20} /></span>
+                        <span className="brand-mark">
+                            <img src={hirecruxLogo} alt="HireCrux Logo" />
+                        </span>
                         <span>HireCrux</span>
                     </div>
 

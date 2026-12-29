@@ -2,15 +2,20 @@ package com.hirecrux_backend.service.impl;
 
 import com.hirecrux_backend.dto.request.AssessmentRequest;
 import com.hirecrux_backend.dto.response.AssessmentResponse;
+import com.hirecrux_backend.dto.response.AssignAssessmentResponse;
 import com.hirecrux_backend.entity.Assessment;
+import com.hirecrux_backend.entity.AssessmentAttempt;
+import com.hirecrux_backend.entity.AssignAssessment;
 import com.hirecrux_backend.entity.User;
 import com.hirecrux_backend.enums.AssessmentStatus;
 import com.hirecrux_backend.enums.UserRole;
 import com.hirecrux_backend.exception.InvalidOperationException;
 import com.hirecrux_backend.exception.ResourceNotFoundException;
 import com.hirecrux_backend.exception.AccessDeniedException;
+import com.hirecrux_backend.repository.AssessmentAttemptRepository;
 import com.hirecrux_backend.repository.AssessmentQuestionRepository;
 import com.hirecrux_backend.repository.AssessmentRepository;
+import com.hirecrux_backend.repository.AssignAssessmentRepository;
 import com.hirecrux_backend.repository.UserRepository;
 import com.hirecrux_backend.service.AssessmentService;
 import lombok.RequiredArgsConstructor;
@@ -18,14 +23,22 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class AssessmentServiceImpl implements AssessmentService {
     private final AssessmentRepository assessmentRepository;
     private final AssessmentQuestionRepository assessmentQuestionRepository;
+    private final AssessmentAttemptRepository assessmentAttemptRepository;
     private final UserRepository userRepository;
+    private final AssignAssessmentRepository assignAssessmentRepository;
 
     @Override
     public AssessmentResponse createAssessment(AssessmentRequest request){
@@ -221,5 +234,122 @@ public class AssessmentServiceImpl implements AssessmentService {
                 .updatedAt(savedAssessment.getUpdatedAt())
                 .build();
         return closeResponse;
+    }
+
+    @Override
+    public List<AssessmentResponse> getMyAssessments() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        UserDetails userDetails =
+                (UserDetails) authentication.getPrincipal();
+
+        String email = userDetails.getUsername();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        if (user.getRole() != UserRole.HR) {
+            throw new AccessDeniedException(
+                    "Only HR can view created assessments");
+        }
+
+        List<Assessment> assessments =
+                assessmentRepository.findByCreatedByOrderByCreatedAtDesc(user);
+
+        return assessments.stream()
+                .map(assessment -> AssessmentResponse.builder()
+                        .assessmentId(assessment.getAssessmentId())
+                        .title(assessment.getTitle())
+                        .description(assessment.getDescription())
+                        .durationMinutes(assessment.getDurationMinutes())
+                        .passingPercentage(assessment.getPassingPercentage())
+                        .assessmentType(assessment.getAssessmentType())
+                        .assessmentStatus(assessment.getAssessmentStatus())
+                        .createdBy(assessment.getCreatedBy().getFullName())
+                        .createdAt(assessment.getCreatedAt())
+                        .updatedAt(assessment.getUpdatedAt())
+                        .build())
+                .toList();
+    }
+
+    @Override
+    public List<AssignAssessmentResponse> getCandidateAssessments() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        UserDetails userDetails =
+                (UserDetails) authentication.getPrincipal();
+
+        String email = userDetails.getUsername();
+
+        User candidate = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        if (candidate.getRole() != UserRole.CANDIDATE) {
+            throw new AccessDeniedException(
+                    "Only candidates can view their assessments");
+        }
+
+        List<AssignAssessment> assignments =
+                assignAssessmentRepository.findByCandidate(candidate);
+
+        if (assignments.isEmpty()) {
+            return List.of();
+        }
+
+        // Batch-fetch attempts for all assignments (avoid N+1 queries)
+        Map<Integer, AssessmentAttempt> attemptByAssignmentId =
+                assessmentAttemptRepository.findByAssignmentIn(assignments).stream()
+                        .collect(Collectors.toMap(
+                                attempt -> attempt.getAssignment().getAssignmentId(),
+                                attempt -> attempt,
+                                (first, second) -> second
+                        ));
+
+        LocalDateTime now = LocalDateTime.now();
+
+        return assignments.stream()
+                .map(assignment -> {
+                    Assessment assessment = assignment.getAssessment();
+                    AssessmentAttempt attempt = attemptByAssignmentId.get(assignment.getAssignmentId());
+
+                    Long remainingSeconds = null;
+                    if (attempt != null
+                            && "IN_PROGRESS".equals(attempt.getStatus())
+                            && attempt.getStartedAt() != null) {
+                        LocalDateTime deadline = attempt.getStartedAt()
+                                .plusMinutes(assessment.getDurationMinutes());
+                        remainingSeconds = Math.max(0L, Duration.between(now, deadline).getSeconds());
+                    }
+
+                    return AssignAssessmentResponse.builder()
+                            .assignmentId(assignment.getAssignmentId())
+                            .assessmentId(assessment.getAssessmentId())
+                            .assessmentTitle(assessment.getTitle())
+                            .assessmentType(assessment.getAssessmentType())
+                            .durationMinutes(assessment.getDurationMinutes())
+                            .passingPercentage(assessment.getPassingPercentage())
+                            .candidateId(assignment.getCandidate().getUserId())
+                            .applicationId(assignment.getApplication().getApplicationId())
+                            .status(assignment.getStatus())
+                            .dueAt(assignment.getDueAt())
+                            .assignedAt(assignment.getAssignedAt())
+                            .attemptId(attempt != null ? attempt.getAttemptId() : null)
+                            .attemptStatus(attempt != null ? attempt.getStatus() : null)
+                            .attemptStartedAt(attempt != null ? attempt.getStartedAt() : null)
+                            .attemptSubmittedAt(attempt != null ? attempt.getSubmittedAt() : null)
+                            .attemptScore(attempt != null ? attempt.getScore() : null)
+                            .attemptTotalMarks(attempt != null ? attempt.getTotalMarks() : null)
+                            .attemptPercentage(attempt != null ? attempt.getPercentage() : null)
+                            .attemptResult(attempt != null ? attempt.getResult() : null)
+                            .remainingSeconds(remainingSeconds)
+                            .build();
+                })
+                .toList();
     }
 }

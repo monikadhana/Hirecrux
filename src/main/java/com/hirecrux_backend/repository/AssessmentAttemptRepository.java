@@ -10,6 +10,8 @@ import java.util.Optional;
 public interface AssessmentAttemptRepository extends JpaRepository<AssessmentAttempt,Integer> {
     Optional<AssessmentAttempt> findByAssignment(AssignAssessment assignAssessment);
 
+    List<AssessmentAttempt> findByAssignmentIn(List<AssignAssessment> assignments);
+
     List<AssessmentAttempt>
     findByAssignment_Assessment_AssessmentIdAndStatus(
             Integer assessmentId,

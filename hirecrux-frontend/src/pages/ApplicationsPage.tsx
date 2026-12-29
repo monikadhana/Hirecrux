@@ -30,18 +30,14 @@ interface Application {
 
 type ApplicationStatus =
     | "APPLIED"
+    | "UNDER_REVIEW"
     | "SHORTLISTED"
-    | "INTERVIEW_SCHEDULED"
-    | "SELECTED"
-    | "HIRED"
     | "REJECTED";
 
 const statuses: ApplicationStatus[] = [
     "APPLIED",
+    "UNDER_REVIEW",
     "SHORTLISTED",
-    "INTERVIEW_SCHEDULED",
-    "SELECTED",
-    "HIRED",
     "REJECTED",
 ];
 

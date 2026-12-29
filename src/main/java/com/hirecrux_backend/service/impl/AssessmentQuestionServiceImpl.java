@@ -11,16 +11,17 @@ import com.hirecrux_backend.enums.UserRole;
 import com.hirecrux_backend.exception.InvalidOperationException;
 import com.hirecrux_backend.exception.AccessDeniedException;
 import com.hirecrux_backend.exception.ResourceNotFoundException;
-import com.hirecrux_backend.repository.AssessmentQuestionRepository;
-import com.hirecrux_backend.repository.AssessmentRepository;
-import com.hirecrux_backend.repository.UserRepository;
+import com.hirecrux_backend.repository.*;
 import com.hirecrux_backend.service.AssessmentQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import com.hirecrux_backend.entity.AssessmentAttempt;
+import com.hirecrux_backend.entity.AssignAssessment;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +31,8 @@ public class AssessmentQuestionServiceImpl implements AssessmentQuestionService 
     private final AssessmentQuestionRepository assessmentQuestionRepository;
     private final UserRepository userRepository;
     private final AssessmentRepository assessmentRepository;
+    private final AssignAssessmentRepository assignAssessmentRepository;
+    private final AssessmentAttemptRepository assessmentAttemptRepository;
 
     private boolean isValidOption(String answer) {
         return answer != null &&
@@ -152,12 +155,17 @@ public class AssessmentQuestionServiceImpl implements AssessmentQuestionService 
         }
         question.setCorrectAnswer(request.getCorrectAnswer());
         question.setMarks(request.getMarks());
-        question.setQuestionOrder(request.getQuestionOrder());
+        Integer order = request.getQuestionOrder();
+        if (order == null) {
+            order = assessmentQuestionRepository
+                    .findByAssessmentOrderByQuestionOrderAscQuestionIdAsc(assessment).size() + 1;
+        }
+        question.setQuestionOrder(order);
 
         // 9. Save question
         AssessmentQuestion savedQuestion = assessmentQuestionRepository.save(question);
 
-        // 10. Build response
+        // 10. Build response (HR may see correctAnswer)
         AssessmentQuestionResponse response = AssessmentQuestionResponse.builder()
                         .questionId(savedQuestion.getQuestionId())
                         .assessmentId(savedQuestion.getAssessment().getAssessmentId())
@@ -167,6 +175,7 @@ public class AssessmentQuestionServiceImpl implements AssessmentQuestionService 
                         .optionB(savedQuestion.getOptionB())
                         .optionC(savedQuestion.getOptionC())
                         .optionD(savedQuestion.getOptionD())
+                        .correctAnswer(savedQuestion.getCorrectAnswer())
                         .marks(savedQuestion.getMarks())
                         .questionOrder(savedQuestion.getQuestionOrder())
                         .createdAt(savedQuestion.getCreatedAt())
@@ -179,32 +188,87 @@ public class AssessmentQuestionServiceImpl implements AssessmentQuestionService 
     public List<AssessmentQuestionResponse> getQuestions(Integer assessmentId) {
 
         // 1. Get logged-in user
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String email = userDetails.getUsername();
 
-        // 2. Find logged-in user
+        // 2. Find user
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        // 3. Only HR can view the HR-facing question list
-        if (user.getRole() != UserRole.HR) {
-            throw new AccessDeniedException("Only HR can view assessment questions");
-        }
-
-        // 4. Find assessment
+        // 3. Find assessment
         Assessment assessment = assessmentRepository.findById(assessmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Assessment not found"));
 
-        // 5. Check assessment ownership
-        if (!user.getUserId().equals(assessment.getCreatedBy().getUserId())) {
-            throw new AccessDeniedException("You are not allowed to view this assessment's questions");
+        // 4. HR authorization
+        boolean isHR = user.getRole() == UserRole.HR;
+        if (isHR) {
+
+            if (!user.getUserId().equals(assessment.getCreatedBy().getUserId())) {
+                throw new AccessDeniedException(
+                        "You are not allowed to view this assessment's questions"
+                );
+            }
+
+        }
+        // 5. Candidate authorization
+        else if (user.getRole() == UserRole.CANDIDATE) {
+
+            // Candidate can access questions only for published assessments
+            if (assessment.getAssessmentStatus() != AssessmentStatus.PUBLISHED) {
+                throw new AccessDeniedException(
+                        "This assessment is not available"
+                );
+            }
+
+            // Find candidate's assignments for this assessment
+            List<AssignAssessment> assignments =
+                    assignAssessmentRepository.findByAssessmentAndCandidate(
+                            assessment, user
+                    );
+
+            if (assignments.isEmpty()) {
+                throw new AccessDeniedException(
+                        "You are not authorized to access these questions"
+                );
+            }
+
+            // Batch-load attempts (avoids N+1 queries)
+            List<AssessmentAttempt> attempts =
+                    assessmentAttemptRepository.findByAssignmentIn(assignments);
+
+            AssessmentAttempt activeAttempt = attempts.stream()
+                    .filter(attempt -> "IN_PROGRESS".equals(attempt.getStatus()))
+                    .findFirst()
+                    .orElseThrow(() -> new AccessDeniedException(
+                            "Start the assessment before viewing questions"
+                    ));
+
+            if (activeAttempt.getStartedAt() == null) {
+                throw new InvalidOperationException("Assessment start time is missing");
+            }
+
+            LocalDateTime deadline = activeAttempt.getStartedAt()
+                    .plusMinutes(assessment.getDurationMinutes());
+
+            if (!LocalDateTime.now().isBefore(deadline)) {
+                throw new InvalidOperationException(
+                        "The assessment time has expired. Please submit your attempt to finalize it."
+                );
+            }
+
+        } else {
+            throw new AccessDeniedException("Access denied");
         }
 
-        // 6. Retrieve all questions belonging to this assessment
-        List<AssessmentQuestion> questions = assessmentQuestionRepository.findByAssessment(assessment);
+        // 6. Retrieve questions in deterministic order
+        List<AssessmentQuestion> questions =
+                assessmentQuestionRepository
+                        .findByAssessmentOrderByQuestionOrderAscQuestionIdAsc(assessment);
 
-        // 7. Convert entities to response DTOs
+        // 7. Return questions (correctAnswer visible ONLY to HR)
         return questions.stream()
                 .map(question -> AssessmentQuestionResponse.builder()
                         .questionId(question.getQuestionId())
@@ -215,6 +279,7 @@ public class AssessmentQuestionServiceImpl implements AssessmentQuestionService 
                         .optionB(question.getOptionB())
                         .optionC(question.getOptionC())
                         .optionD(question.getOptionD())
+                        .correctAnswer(isHR ? question.getCorrectAnswer() : null)
                         .marks(question.getMarks())
                         .questionOrder(question.getQuestionOrder())
                         .createdAt(question.getCreatedAt())
@@ -288,7 +353,7 @@ public class AssessmentQuestionServiceImpl implements AssessmentQuestionService 
         // 11. Save updated question
         AssessmentQuestion updatedQuestion = assessmentQuestionRepository.save(question);
 
-        // 12. Return response without correctAnswer
+        // 12. Return response (HR owns assessment so include correctAnswer)
         return AssessmentQuestionResponse.builder()
                 .questionId(updatedQuestion.getQuestionId())
                 .assessmentId(assessment.getAssessmentId())
@@ -298,6 +363,7 @@ public class AssessmentQuestionServiceImpl implements AssessmentQuestionService 
                 .optionB(updatedQuestion.getOptionB())
                 .optionC(updatedQuestion.getOptionC())
                 .optionD(updatedQuestion.getOptionD())
+                .correctAnswer(updatedQuestion.getCorrectAnswer())
                 .marks(updatedQuestion.getMarks())
                 .questionOrder(updatedQuestion.getQuestionOrder())
                 .createdAt(updatedQuestion.getCreatedAt())

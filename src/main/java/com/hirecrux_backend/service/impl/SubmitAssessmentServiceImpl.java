@@ -6,6 +6,7 @@ import com.hirecrux_backend.dto.response.SubmitAssessmentResponse;
 import com.hirecrux_backend.entity.AssessmentAnswer;
 import com.hirecrux_backend.entity.AssessmentAttempt;
 import com.hirecrux_backend.entity.AssessmentQuestion;
+import com.hirecrux_backend.entity.AssignAssessment;
 import com.hirecrux_backend.entity.User;
 import com.hirecrux_backend.enums.QuestionType;
 import com.hirecrux_backend.enums.UserRole;
@@ -15,6 +16,7 @@ import com.hirecrux_backend.exception.ResourceNotFoundException;
 import com.hirecrux_backend.repository.AssessmentAnswerRepository;
 import com.hirecrux_backend.repository.AssessmentAttemptRepository;
 import com.hirecrux_backend.repository.AssessmentQuestionRepository;
+import com.hirecrux_backend.repository.AssignAssessmentRepository;
 import com.hirecrux_backend.repository.UserRepository;
 import com.hirecrux_backend.service.SubmitAssessmentService;
 
@@ -28,6 +30,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -37,6 +41,7 @@ public class SubmitAssessmentServiceImpl
     private final AssessmentAttemptRepository assessmentAttemptRepository;
     private final AssessmentAnswerRepository assessmentAnswerRepository;
     private final AssessmentQuestionRepository assessmentQuestionRepository;
+    private final AssignAssessmentRepository assignAssessmentRepository;
     private final UserRepository userRepository;
 
     @Override
@@ -92,6 +97,16 @@ public class SubmitAssessmentServiceImpl
                     "Assessment start time is missing");
         }
 
+// Check assessment deadline
+        int durationMinutes = attempt.getAssignment()
+                .getAssessment()
+                .getDurationMinutes();
+
+        LocalDateTime deadline = attempt.getStartedAt()
+                .plusMinutes(durationMinutes);
+
+        boolean timeExpired = !LocalDateTime.now().isBefore(deadline);
+
         // 6. Get all questions and saved answers
         List<AssessmentQuestion> questions =
                 assessmentQuestionRepository.findByAssessment(
@@ -122,12 +137,20 @@ public class SubmitAssessmentServiceImpl
                 .divide(BigDecimal.valueOf(totalMarks),
                         2, RoundingMode.HALF_UP);
 
-        // 9. Check whether any saved TEXT answer needs manual grading
-        boolean pendingManualGrading = answers.stream()
-                .anyMatch(answer ->
-                        answer.getIsCorrect() == null
-                                && answer.getQuestion().getQuestionType()
-                                == QuestionType.TEXT);
+        // 9. Check whether ANY TEXT question (even unanswered) needs manual grading
+        Map<Integer, AssessmentAnswer> answerByQuestionId = answers.stream()
+                .collect(Collectors.toMap(
+                        answer -> answer.getQuestion().getQuestionId(),
+                        answer -> answer,
+                        (first, second) -> second
+                ));
+
+        boolean pendingManualGrading = questions.stream()
+                .filter(question -> question.getQuestionType() == QuestionType.TEXT)
+                .anyMatch(question -> {
+                    AssessmentAnswer answer = answerByQuestionId.get(question.getQuestionId());
+                    return answer == null || answer.getIsCorrect() == null;
+                });
 
         // 10. Determine the final result
         String result;
@@ -144,7 +167,7 @@ public class SubmitAssessmentServiceImpl
                     : "FAIL";
         }
 
-        // 11. Update and save the attempt
+        // 11. Update and save the attempt and mark assignment COMPLETED
         attempt.setScore(score);
         attempt.setTotalMarks(totalMarks);
         attempt.setPercentage(percentage);
@@ -155,11 +178,14 @@ public class SubmitAssessmentServiceImpl
         AssessmentAttempt savedAttempt =
                 assessmentAttemptRepository.save(attempt);
 
+        AssignAssessment assignment = savedAttempt.getAssignment();
+        assignment.setStatus("COMPLETED");
+        assignAssessmentRepository.save(assignment);
+
         // 12. Return the submission response
         return SubmitAssessmentResponse.builder()
                 .attemptId(savedAttempt.getAttemptId())
-                .assignmentId(savedAttempt.getAssignment()
-                        .getAssignmentId())
+                .assignmentId(assignment.getAssignmentId())
                 .status(savedAttempt.getStatus())
                 .startedAt(savedAttempt.getStartedAt())
                 .submittedAt(savedAttempt.getSubmittedAt())
@@ -167,6 +193,8 @@ public class SubmitAssessmentServiceImpl
                 .totalMarks(savedAttempt.getTotalMarks())
                 .percentage(savedAttempt.getPercentage())
                 .result(savedAttempt.getResult())
+                .timeExpired(timeExpired)
+                .pendingManualGrading(pendingManualGrading)
                 .build();
     }
 }

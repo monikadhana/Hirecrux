@@ -1,7 +1,8 @@
 
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Eye, EyeOff, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import hirecruxLogo from "../assets/hirecruxLogo.png";
 import { authApi } from "../lib/api";
 import "./AuthPage.css";
 import "./RegisterPage.css";
@@ -71,7 +72,7 @@ export default function RegisterPage() {
             <section className="auth-visual">
                 <Link to="/login" className="brand">
           <span className="brand-mark">
-            <Sparkles size={22} />
+            <img src={hirecruxLogo} alt="HireCrux Logo" />
           </span>
                     <span>HireCrux</span>
                 </Link>
@@ -103,7 +104,7 @@ export default function RegisterPage() {
                 <div className="auth-form-wrap">
                     <div className="mobile-brand brand">
             <span className="brand-mark">
-              <Sparkles size={20} />
+              <img src={hirecruxLogo} alt="HireCrux Logo" />
             </span>
                         <span>HireCrux</span>
                     </div>

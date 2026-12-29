@@ -12,6 +12,8 @@ public class StartAssessmentResponse {
     private Integer assignmentId;
     private String status;
     private LocalDateTime startedAt;
+    private LocalDateTime deadline;
     private LocalDateTime submittedAt;
     private Integer durationMinutes;
+    private Long remainingSeconds;
 }

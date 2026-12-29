@@ -503,3 +503,154 @@
         transition: none;
     }
 }
+
+/* ===== Light Theme ===== */
+
+:root[data-theme="light"] .notifications-page {
+    color: #221933;
+    background: #f6f3fb;
+}
+
+:root[data-theme="light"] .notifications-eyebrow {
+    color: #7c3aed;
+}
+
+:root[data-theme="light"] .notifications-header h1,
+:root[data-theme="light"] .notification-summary-card strong,
+:root[data-theme="light"] .notifications-panel-header h2,
+:root[data-theme="light"] .notification-item-heading h3,
+:root[data-theme="light"] .notifications-state h3 {
+    color: #221933;
+}
+
+:root[data-theme="light"] .notifications-header p,
+:root[data-theme="light"] .notification-summary-card span,
+:root[data-theme="light"] .notifications-panel-header p,
+:root[data-theme="light"] .notification-item-content > p,
+:root[data-theme="light"] .notification-item-date,
+:root[data-theme="light"] .notifications-state,
+:root[data-theme="light"] .notifications-footer {
+    color: #625676;
+}
+
+:root[data-theme="light"] .notifications-refresh {
+    border-color: #dfd6ee;
+    color: #221933;
+    background: #ffffff;
+}
+
+:root[data-theme="light"] .notifications-refresh:hover {
+    border-color: #b79ced;
+    background: #f3eefb;
+}
+
+:root[data-theme="light"] .notification-summary-card,
+:root[data-theme="light"] .notifications-panel {
+    border-color: #dfd6ee;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(57, 37, 92, 0.05);
+}
+
+:root[data-theme="light"] .notification-summary-icon.purple,
+:root[data-theme="light"] .notification-item-icon,
+:root[data-theme="light"] .notifications-empty-icon {
+    border-color: #ddd0f7;
+    color: #6d28d9;
+    background: #f1ebfc;
+}
+
+:root[data-theme="light"] .notification-summary-icon.blue {
+    color: #1d4ed8;
+    background: #ebf3ff;
+}
+
+:root[data-theme="light"] .notification-summary-icon.green,
+:root[data-theme="light"] .notification-item.is-read .notification-item-icon,
+:root[data-theme="light"] .notification-read-label {
+    border-color: #b7e4d3;
+    color: #047857;
+    background: #eafaf3;
+}
+
+:root[data-theme="light"] .notifications-mark-all,
+:root[data-theme="light"] .notification-read-button {
+    border-color: #cbb5f3;
+    color: #6d28d9;
+    background: #f4effd;
+}
+
+:root[data-theme="light"] .notifications-mark-all:hover,
+:root[data-theme="light"] .notification-read-button:hover {
+    background: #e9dffb;
+}
+
+:root[data-theme="light"] .notifications-filters,
+:root[data-theme="light"] .notifications-footer {
+    border-color: #e7dff3;
+}
+
+:root[data-theme="light"] .notification-filter {
+    color: #625676;
+}
+
+:root[data-theme="light"] .notification-filter:hover {
+    color: #221933;
+    background: #f3eefb;
+}
+
+:root[data-theme="light"] .notification-filter.active {
+    border-color: #cbb5f3;
+    color: #5b21b6;
+    background: #f0e8fd;
+}
+
+:root[data-theme="light"] .notification-filter-count {
+    background: #7c3aed;
+    color: #ffffff;
+}
+
+:root[data-theme="light"] .notification-item {
+    border-bottom-color: #ece6f6;
+}
+
+:root[data-theme="light"] .notification-item:hover {
+    background: #faf7fe;
+}
+
+:root[data-theme="light"] .notification-item.is-unread {
+    background: #f5effe;
+}
+
+:root[data-theme="light"] .notification-item.is-unread:hover {
+    background: #eee5fd;
+}
+
+:root[data-theme="light"] .notification-unread-dot {
+    background: #7c3aed;
+}
+
+:root[data-theme="light"] .notifications-error {
+    border-color: #f3c1cc;
+    color: #be123c;
+    background: #fff1f4;
+}
+
+:root[data-theme="light"] .notifications-error button {
+    color: #9f1239;
+}
+
+:root[data-theme="light"] .notifications-loader {
+    border-color: #e4dbf4;
+    border-top-color: #7c3aed;
+}
+
+@media (max-width: 600px) {
+    .notifications-page {
+        padding: 18px 16px;
+    }
+
+    .notifications-filters {
+        overflow-x: auto;
+        padding: 0 16px 14px;
+    }
+}

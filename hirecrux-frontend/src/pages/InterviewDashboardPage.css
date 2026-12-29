@@ -342,3 +342,115 @@
         flex-direction: column;
     }
 }
+
+/* Self-contained shared button/eyebrow styles (no dependency on InterviewsPage.css) */
+.interview-dashboard-page .interviews-eyebrow {
+    color: var(--dashboard-accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.interview-dashboard-page .interview-button {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    gap: 8px;
+    justify-content: center;
+    min-height: 40px;
+    padding: 10px 15px;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.interview-dashboard-page .interview-button-secondary {
+    background: var(--dashboard-soft);
+    border-color: var(--dashboard-border);
+    color: var(--dashboard-text);
+}
+
+.interview-dashboard-page .interview-button-secondary:hover:not(:disabled) {
+    border-color: var(--dashboard-accent);
+}
+
+.interview-dashboard-page .interview-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+/* ===== Light Theme ===== */
+
+:root[data-theme="light"] .interview-dashboard-page {
+    --dashboard-panel: #ffffff;
+    --dashboard-soft: #f4effd;
+    --dashboard-border: #dfd6ee;
+    --dashboard-text: #221933;
+    --dashboard-muted: #625676;
+    --dashboard-accent: #7c3aed;
+    background: #f6f3fb;
+}
+
+:root[data-theme="light"] .interview-dashboard-intro {
+    background: linear-gradient(110deg, #f1ebfc, #ffffff);
+    border-color: #d8caef;
+}
+
+:root[data-theme="light"] .interview-dashboard-stat,
+:root[data-theme="light"] .interview-dashboard-breakdown {
+    box-shadow: 0 8px 24px rgba(57, 37, 92, 0.05);
+}
+
+:root[data-theme="light"] .interview-dashboard-page .tone-lavender {
+    background: #f1ebfc;
+    border-color: #ddd0f7;
+    color: #6d28d9;
+}
+
+:root[data-theme="light"] .interview-dashboard-page .tone-blue {
+    background: #ebf3ff;
+    border-color: #bfd7fb;
+    color: #1d4ed8;
+}
+
+:root[data-theme="light"] .interview-dashboard-page .tone-green {
+    background: #eafaf3;
+    border-color: #b7e4d3;
+    color: #047857;
+}
+
+:root[data-theme="light"] .interview-dashboard-page .tone-amber {
+    background: #fef6e7;
+    border-color: #f2d49b;
+    color: #b45309;
+}
+
+:root[data-theme="light"] .interview-dashboard-page .tone-red {
+    background: #fff1f4;
+    border-color: #f3c1cc;
+    color: #be123c;
+}
+
+:root[data-theme="light"] .interview-dashboard-progress-track {
+    background: #ece6f6;
+}
+
+:root[data-theme="light"] .interview-dashboard-error {
+    border-color: #f3c1cc;
+    color: #be123c;
+    background: #fff1f4;
+}
+
+@media (max-width: 680px) {
+    .interview-dashboard-page {
+        padding: 18px 16px;
+    }
+
+    .interview-dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

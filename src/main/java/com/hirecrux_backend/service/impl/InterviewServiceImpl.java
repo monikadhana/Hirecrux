@@ -175,13 +175,16 @@ public class InterviewServiceImpl implements InterviewService {
         }
         User users = userOptional.get();
         List<Interview> interviews;
-        if(users.getRole() == UserRole.HR){
+        if (users.getRole() == UserRole.HR) {
             interviews = interviewRepository.findByHr(users);
-        }
-        else if(users.getRole() == UserRole.INTERVIEWER) {
+
+        } else if (users.getRole() == UserRole.INTERVIEWER) {
             interviews = interviewRepository.findByInterviewer(users);
-        }
-        else {
+
+        } else if (users.getRole() == UserRole.CANDIDATE) {
+            interviews = interviewRepository.findByApplication_Candidate(users);
+
+        } else {
             interviews = new ArrayList<>();
         }
 

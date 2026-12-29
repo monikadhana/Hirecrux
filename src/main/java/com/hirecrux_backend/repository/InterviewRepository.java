@@ -29,4 +29,5 @@ public interface InterviewRepository extends JpaRepository<Interview, Integer> {
             User hr,
             InterviewStatus status
     );
+    List<Interview> findByApplication_Candidate(User candidate);
 }

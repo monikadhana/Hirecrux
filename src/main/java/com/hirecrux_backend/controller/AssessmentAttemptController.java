@@ -1,20 +1,25 @@
 package com.hirecrux_backend.controller;
 
 import com.hirecrux_backend.dto.request.StartAssessmentRequest;
+import com.hirecrux_backend.dto.response.SavedAnswerResponse;
 import com.hirecrux_backend.dto.response.StartAssessmentResponse;
 import com.hirecrux_backend.service.AssessmentAttemptService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/Assessment-attempt")
+@RequestMapping("/api/assessment-attempt")
 public class AssessmentAttemptController {
     private final AssessmentAttemptService assessmentAttemptService;
 
@@ -22,5 +27,10 @@ public class AssessmentAttemptController {
     public ResponseEntity<StartAssessmentResponse> startAssessment(@Valid @RequestBody StartAssessmentRequest request){
         StartAssessmentResponse response = assessmentAttemptService.startAssessment(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/{attemptId}/saved-answers")
+    public ResponseEntity<List<SavedAnswerResponse>> getSavedAnswers(@PathVariable Integer attemptId) {
+        return ResponseEntity.ok(assessmentAttemptService.getSavedAnswers(attemptId));
     }
 }

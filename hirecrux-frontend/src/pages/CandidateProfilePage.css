@@ -349,3 +349,77 @@
         animation: none;
     }
 }
+
+/* ===== Light Theme ===== */
+
+:root[data-theme="light"] .candidate-profile-page {
+    --cp-bg: #f6f3fb;
+    --cp-card: #ffffff;
+    --cp-border: #dfd6ee;
+    --cp-text: #221933;
+    --cp-muted: #625676;
+    --cp-purple: #7c3aed;
+}
+
+:root[data-theme="light"] .cp-identity-card,
+:root[data-theme="light"] .cp-form-card {
+    box-shadow: 0 8px 24px rgba(57, 37, 92, 0.05);
+}
+
+:root[data-theme="light"] .cp-avatar {
+    border-color: #ddd0f7;
+    color: #6d28d9;
+    background: #f1ebfc;
+}
+
+:root[data-theme="light"] .cp-profile-status {
+    border-color: #f2d49b;
+    color: #b45309;
+    background: #fef6e7;
+}
+
+:root[data-theme="light"] .cp-profile-status.cp-complete {
+    border-color: #b7e4d3;
+    color: #047857;
+    background: #eafaf3;
+}
+
+:root[data-theme="light"] .cp-field {
+    color: #3d3152;
+}
+
+:root[data-theme="light"] .cp-input-wrap,
+:root[data-theme="light"] .cp-field > input {
+    border-color: #d8cde8;
+    color: #221933;
+    background: #f9f7fc;
+}
+
+:root[data-theme="light"] .cp-input-wrap input::placeholder,
+:root[data-theme="light"] .cp-field > input::placeholder {
+    color: #8f83a3;
+}
+
+:root[data-theme="light"] .cp-secondary-button {
+    border-color: var(--cp-border);
+    color: var(--cp-text);
+    background: #ffffff;
+}
+
+:root[data-theme="light"] .cp-error {
+    border-color: #f3c1cc;
+    color: #be123c;
+    background: #fff1f4;
+}
+
+:root[data-theme="light"] .cp-success {
+    border-color: #b7e4d3;
+    color: #047857;
+    background: #eafaf3;
+}
+
+:root[data-theme="light"] .cp-info-message {
+    border-color: #d6c8f1;
+    color: #5b21b6;
+    background: #f3edfd;
+}

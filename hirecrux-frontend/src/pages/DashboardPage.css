@@ -184,14 +184,22 @@
 
 .dashboard .hero-star {
     display: grid;
-    width: 82px;
-    height: 82px;
+    width: 96px;
+    height: 96px;
     place-items: center;
-    border: 1px solid rgba(219, 205, 255, 0.5);
-    border-radius: 25px;
-    color: #fff;
-    background: linear-gradient(145deg, #a88bf1, #7958c6);
-    box-shadow: 0 12px 40px rgba(136, 100, 210, 0.28);
+    overflow: hidden;
+    border: 2px solid rgba(219, 205, 255, 0.65);
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 12px 40px rgba(124, 58, 237, 0.28);
+}
+
+.dashboard .hero-star img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
 }
 
 /* API errors */
@@ -645,5 +653,185 @@
     .dashboard {
         width: 100%;
         box-sizing: border-box;
+    }
+}
+
+/* ===== Light Theme ===== */
+
+:root[data-theme="light"] .dashboard {
+    --dash-bg: #f6f3fb;
+    --dash-surface: #ffffff;
+    --dash-surface-hover: #f3eefb;
+    --dash-border: #dfd6ee;
+    --dash-text: #221933;
+    --dash-muted: #625676;
+    --dash-purple: #7c3aed;
+    --dash-purple-strong: #6d28d9;
+}
+
+:root[data-theme="light"] .dashboard .secondary-button {
+    border-color: var(--dash-border);
+    color: var(--dash-text);
+    background: #ffffff;
+}
+
+:root[data-theme="light"] .dashboard .secondary-button:hover:not(:disabled) {
+    border-color: #b79ced;
+    background: #f3eefb;
+}
+
+:root[data-theme="light"] .dashboard .hero-banner {
+    border-color: #d6c8f1;
+    background:
+            radial-gradient(ellipse at 90% 10%, rgba(124, 58, 237, 0.14), transparent 48%),
+            linear-gradient(120deg, #efe8fd, #e7e4fb 58%, #f4eeff);
+}
+
+:root[data-theme="light"] .dashboard .hero-tag {
+    color: #6d28d9;
+    background: rgba(124, 58, 237, 0.1);
+}
+
+:root[data-theme="light"] .dashboard .hero-copy h2 {
+    color: #221933;
+}
+
+:root[data-theme="light"] .dashboard .hero-copy p {
+    color: #544769;
+}
+
+:root[data-theme="light"] .dashboard .hero-link {
+    color: #6d28d9;
+}
+
+:root[data-theme="light"] .dashboard .hero-link:hover {
+    color: #4c1d95;
+}
+
+:root[data-theme="light"] .dashboard .error-banner {
+    border-color: #f3c1cc;
+    color: #be123c;
+    background: #fff1f4;
+}
+
+:root[data-theme="light"] .dashboard .stat-card {
+    border-color: var(--dash-border);
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(57, 37, 92, 0.05);
+}
+
+:root[data-theme="light"] .dashboard .stat-card:hover {
+    border-color: #c2aaee;
+}
+
+:root[data-theme="light"] .dashboard .stat-icon.purple {
+    color: #6d28d9;
+    border-color: #ddd0f7;
+    background: #f1ebfc;
+}
+
+:root[data-theme="light"] .dashboard .stat-icon.green {
+    color: #047857;
+    border-color: #b7e4d3;
+    background: #eafaf3;
+}
+
+:root[data-theme="light"] .dashboard .stat-icon.amber {
+    color: #b45309;
+    border-color: #f2d49b;
+    background: #fef6e7;
+}
+
+:root[data-theme="light"] .dashboard .stat-caption {
+    color: #7c6f91;
+}
+
+:root[data-theme="light"] .dashboard .stat-label {
+    color: #564a6a;
+}
+
+:root[data-theme="light"] .dashboard .stat-value {
+    color: #221933;
+}
+
+:root[data-theme="light"] .dashboard .stat-foot {
+    color: #726586;
+}
+
+:root[data-theme="light"] .dashboard .panel {
+    border-color: var(--dash-border);
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(57, 37, 92, 0.05);
+}
+
+:root[data-theme="light"] .dashboard .panel-heading h3,
+:root[data-theme="light"] .dashboard .job-row-main strong,
+:root[data-theme="light"] .dashboard .activity-item strong,
+:root[data-theme="light"] .dashboard .empty-state strong {
+    color: #221933;
+}
+
+:root[data-theme="light"] .dashboard .panel-heading p,
+:root[data-theme="light"] .dashboard .job-row-main span,
+:root[data-theme="light"] .dashboard .activity-item p,
+:root[data-theme="light"] .dashboard .activity-time,
+:root[data-theme="light"] .dashboard .empty-state,
+:root[data-theme="light"] .dashboard .empty-state p {
+    color: #625676;
+}
+
+:root[data-theme="light"] .dashboard .text-link,
+:root[data-theme="light"] .dashboard .activity-footer {
+    color: #6d28d9;
+}
+
+:root[data-theme="light"] .dashboard .text-link:hover,
+:root[data-theme="light"] .dashboard .activity-footer:hover {
+    color: #4c1d95;
+}
+
+:root[data-theme="light"] .dashboard .job-avatar {
+    color: #6d28d9;
+    background: #f1ebfc;
+}
+
+:root[data-theme="light"] .dashboard .status-open {
+    border-color: #b7e4d3;
+    color: #047857;
+    background: #eafaf3;
+}
+
+:root[data-theme="light"] .dashboard .status-other {
+    border-color: #dfd6ee;
+    color: #5f5373;
+    background: #f3eefb;
+}
+
+:root[data-theme="light"] .dashboard .activity-dot {
+    background: #7c3aed;
+}
+
+:root[data-theme="light"] .dashboard .activity-dot.read {
+    background: #c7bdd8;
+}
+
+:root[data-theme="light"] .dashboard .empty-state > svg {
+    color: #7c3aed;
+}
+
+@media (max-width: 700px) {
+    .dashboard {
+        padding: 18px 16px;
+        gap: 20px;
+    }
+
+    .dashboard .welcome-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .dashboard .hero-star {
+        width: 74px;
+        height: 74px;
     }
 }

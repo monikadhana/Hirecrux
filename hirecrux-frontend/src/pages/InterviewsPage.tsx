@@ -76,6 +76,7 @@ function readUserRole(): string {
         const user = JSON.parse(
             localStorage.getItem("hirecrux_user") || "{}"
         );
+
         return String(user.role || "")
             .replace(/^ROLE_/, "")
             .toUpperCase();
@@ -217,26 +218,35 @@ export default function InterviewsPage() {
         event.preventDefault();
         setActionError("");
 
-        if (!form.applicationId || !form.interviewerId || !form.interviewAt) {
-            setActionError(
-                "Application ID, interviewer ID, and interview date/time are required."
-            );
+        const applicationId = Number(form.applicationId);
+        const interviewerId = Number(form.interviewerId);
+
+        if (
+            !Number.isInteger(applicationId) || applicationId <= 0 ||
+            !Number.isInteger(interviewerId) || interviewerId <= 0
+        ) {
+            setActionError("Enter valid application and interviewer IDs.");
             return;
         }
 
-        if (
-            form.interviewMode === "ONLINE" &&
-            !form.meetingLink.trim()
-        ) {
+        if (form.interviewMode === "ONLINE" && !form.meetingLink.trim()) {
             setActionError("Please enter the online meeting link.");
             return;
         }
 
-        if (
-            form.interviewMode === "OFFLINE" &&
-            !form.location.trim()
-        ) {
+        if (form.interviewMode === "OFFLINE" && !form.location.trim()) {
             setActionError("Please enter the interview location.");
+            return;
+        }
+
+        const interviewDate = new Date(form.interviewAt);
+
+        if (
+            !form.interviewAt ||
+            Number.isNaN(interviewDate.getTime()) ||
+            interviewDate.getTime() <= Date.now()
+        ) {
+            setActionError("Please select a future interview date and time.");
             return;
         }
 
@@ -244,8 +254,8 @@ export default function InterviewsPage() {
 
         try {
             await interviewApi.schedule({
-                applicationId: Number(form.applicationId),
-                interviewerId: Number(form.interviewerId),
+                applicationId,
+                interviewerId,
                 interviewAt: form.interviewAt,
                 interviewMode: form.interviewMode,
                 interviewRound: form.interviewRound,
@@ -482,7 +492,9 @@ export default function InterviewsPage() {
                                     </div>
 
                                     <span
-                                        className={`interview-status status-${item.interviewStatus.toLowerCase().replace("_", "-")}`}
+                                        className={`interview-status status-${(item.interviewStatus || "scheduled")
+                                            .toLowerCase()
+                                            .replaceAll("_", "-")}`}
                                     >
                     {label(item.interviewStatus)}
                   </span>
@@ -591,8 +603,7 @@ export default function InterviewsPage() {
                                             </button>
                                         )}
 
-                                    {canComplete &&
-                                        ["SCHEDULED", "ACCEPTED"].includes(item.interviewStatus) && (
+                                    {canComplete && item.interviewStatus === "ACCEPTED" && (
                                             <button
                                                 className="interview-button interview-button-secondary"
                                                 onClick={() => {

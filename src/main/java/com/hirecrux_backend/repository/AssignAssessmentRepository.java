@@ -10,5 +10,8 @@ import java.util.List;
 
 public interface AssignAssessmentRepository extends JpaRepository<AssignAssessment, Integer> {
     boolean existsByAssessmentAndCandidateAndApplication(Assessment assessment, User candidate, Application application);
+    List<AssignAssessment> findByAssessmentAndCandidate(
+            Assessment assessment,
+            User candidate);
     List<AssignAssessment> findByCandidate(User candidate);
 }

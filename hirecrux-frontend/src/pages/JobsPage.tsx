@@ -10,7 +10,7 @@ import {
     RefreshCw,
     Search,
     SlidersHorizontal,
-    Sparkles,
+    Compass,
     X,
 } from "lucide-react";
 import { applicationApi, jobApi } from "../lib/api";
@@ -289,7 +289,7 @@ export default function JobsPage() {
             <header className="jobs-header">
                 <div>
           <span className="jobs-eyebrow">
-            <Sparkles size={14} />
+            <Compass size={14} />
             OPPORTUNITY EXPLORER
           </span>
 

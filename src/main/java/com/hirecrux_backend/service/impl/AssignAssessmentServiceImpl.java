@@ -20,7 +20,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
@@ -64,7 +64,7 @@ public class AssignAssessmentServiceImpl implements AssignAssessmentService {
         }
         User candidate = candidateOptional.get();
         if(candidate.getRole() != UserRole.CANDIDATE){
-            throw new RuntimeException("Assessments can only be assigned to candidates");
+            throw new InvalidOperationException("Assessments can only be assigned to candidates");
         }
 
         Optional<Application> applicationOptional = applicationRepository.findById(request.getApplicationId());
@@ -72,10 +72,18 @@ public class AssignAssessmentServiceImpl implements AssignAssessmentService {
             throw new ResourceNotFoundException("Application does not exist");
         }
         Application application = applicationOptional.get();
+        if(!application.getJob().getHr().getUserId().equals(user.getUserId())){
+            throw new AccessDeniedException(
+                    "You can assign assessments only to applications for your own jobs");
+        }
         if(!application.getCandidate().getUserId()
                 .equals(candidate.getUserId())){
             throw new InvalidOperationException(
                     "Application does not belong to the selected candidate");
+        }
+        if(request.getDueAt() != null && !request.getDueAt().isAfter(LocalDateTime.now())){
+            throw new InvalidOperationException(
+                    "Due date and time must be in the future");
         }
         if(assignAssessmentRepository.existsByAssessmentAndCandidateAndApplication(assessment,candidate,application)){
             throw new DuplicateResourceException("Assignment already exist");
@@ -91,7 +99,11 @@ public class AssignAssessmentServiceImpl implements AssignAssessmentService {
 
         AssignAssessmentResponse response = AssignAssessmentResponse.builder()
                 .assignmentId(savedAssignment.getAssignmentId())
-                .assessmentId(savedAssignment.getAssessment().getAssessmentId())
+                .assessmentId(assessment.getAssessmentId())
+                .assessmentTitle(assessment.getTitle())
+                .assessmentType(assessment.getAssessmentType())
+                .durationMinutes(assessment.getDurationMinutes())
+                .passingPercentage(assessment.getPassingPercentage())
                 .applicationId(savedAssignment.getApplication().getApplicationId())
                 .candidateId(savedAssignment.getCandidate().getUserId())
                 .status(savedAssignment.getStatus())
@@ -101,45 +113,4 @@ public class AssignAssessmentServiceImpl implements AssignAssessmentService {
 
         return response;
     }
-
-    @Override
-    public List<AssignAssessmentResponse> getMyAssessments() {
-
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
-
-        UserDetails userDetails =
-                (UserDetails) authentication.getPrincipal();
-
-        String email = userDetails.getUsername();
-
-        User candidate = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
-
-        if (candidate.getRole() != UserRole.CANDIDATE) {
-            throw new AccessDeniedException(
-                    "Only candidates can view their assessments");
-        }
-
-        List<AssignAssessment> assignments =
-                assignAssessmentRepository.findByCandidate(candidate);
-
-        return assignments.stream()
-                .map(assignment -> AssignAssessmentResponse.builder()
-                        .assignmentId(assignment.getAssignmentId())
-                        .assessmentId(
-                                assignment.getAssessment().getAssessmentId())
-                        .candidateId(
-                                assignment.getCandidate().getUserId())
-                        .applicationId(
-                                assignment.getApplication().getApplicationId())
-                        .status(assignment.getStatus())
-                        .dueAt(assignment.getDueAt())
-                        .assignedAt(assignment.getAssignedAt())
-                        .build())
-                .toList();
-    }
-
-
 }

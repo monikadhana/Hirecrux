@@ -793,3 +793,175 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ===== Light Theme ===== */
+
+:root[data-theme="light"] .jobs-page {
+    --jobs-bg: #f6f3fb;
+    --jobs-card: #ffffff;
+    --jobs-card-hover: #f7f3fd;
+    --jobs-border: #dfd6ee;
+    --jobs-text: #221933;
+    --jobs-muted: #625676;
+    --jobs-purple: #7c3aed;
+    --jobs-accent: #6d28d9;
+}
+
+:root[data-theme="light"] .jobs-secondary-button {
+    border-color: var(--jobs-border);
+    color: var(--jobs-text);
+    background: #ffffff;
+}
+
+:root[data-theme="light"] .jobs-secondary-button:hover:not(:disabled) {
+    border-color: #b79ced;
+    background: #f3eefb;
+}
+
+:root[data-theme="light"] .jobs-danger-button {
+    border-color: #f3c1cc;
+    color: #be123c;
+    background: #fff1f4;
+}
+
+:root[data-theme="light"] .jobs-danger-button:hover:not(:disabled) {
+    background: #ffe4eb;
+}
+
+:root[data-theme="light"] .jobs-summary {
+    border-color: var(--jobs-border);
+    background: linear-gradient(110deg, #f1ebfc, #ffffff);
+}
+
+:root[data-theme="light"] .jobs-summary-icon,
+:root[data-theme="light"] .job-card-icon,
+:root[data-theme="light"] .jobs-state-icon {
+    color: #6d28d9;
+    background: #efe8fc;
+}
+
+:root[data-theme="light"] .jobs-search,
+:root[data-theme="light"] .jobs-state {
+    border-color: var(--jobs-border);
+    background: #ffffff;
+}
+
+:root[data-theme="light"] .jobs-filter-field > span,
+:root[data-theme="light"] .job-meta,
+:root[data-theme="light"] .job-meta > span,
+:root[data-theme="light"] .job-description,
+:root[data-theme="light"] .job-role-note {
+    color: #5b4e70;
+}
+
+:root[data-theme="light"] .jobs-input-wrap {
+    border-color: #d8cde8;
+    color: #6d5e85;
+    background: #f9f7fc;
+}
+
+:root[data-theme="light"] .jobs-input-wrap input::placeholder,
+:root[data-theme="light"] .jobs-modal-form input::placeholder,
+:root[data-theme="light"] .jobs-modal-form textarea::placeholder {
+    color: #8f83a3;
+}
+
+:root[data-theme="light"] .jobs-result-count {
+    border-color: var(--jobs-border);
+    color: #6d28d9;
+    background: #f1ebfc;
+}
+
+:root[data-theme="light"] .job-card {
+    border-color: var(--jobs-border);
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(57, 37, 92, 0.05);
+}
+
+:root[data-theme="light"] .job-card:hover {
+    border-color: #bca3ec;
+    background: #fcfaff;
+}
+
+:root[data-theme="light"] .job-card h3 {
+    color: #221933;
+}
+
+:root[data-theme="light"] .job-meta svg {
+    color: #7c3aed;
+}
+
+:root[data-theme="light"] .job-salary span {
+    color: #726586;
+}
+
+:root[data-theme="light"] .job-salary strong {
+    color: #4c1d95;
+}
+
+:root[data-theme="light"] .job-status-open {
+    border-color: #b7e4d3;
+    color: #047857;
+    background: #eafaf3;
+}
+
+:root[data-theme="light"] .job-status-closed {
+    border-color: #dfd6ee;
+    color: #5f5373;
+    background: #f3eefb;
+}
+
+:root[data-theme="light"] .jobs-alert-error {
+    border-color: #f3c1cc;
+    color: #be123c;
+    background: #fff1f4;
+}
+
+:root[data-theme="light"] .jobs-alert-success {
+    border-color: #b7e4d3;
+    color: #047857;
+    background: #eafaf3;
+}
+
+:root[data-theme="light"] .jobs-modal-backdrop {
+    background: rgba(34, 25, 51, 0.45);
+}
+
+:root[data-theme="light"] .jobs-modal {
+    border-color: var(--jobs-border);
+    color: #221933;
+    background: #ffffff;
+    box-shadow: 0 24px 60px rgba(34, 25, 51, 0.18);
+}
+
+:root[data-theme="light"] .jobs-modal-close {
+    color: #5f5373;
+    background: #f3eefb;
+}
+
+:root[data-theme="light"] .jobs-modal-form label {
+    color: #3d3152;
+}
+
+:root[data-theme="light"] .jobs-modal-form input,
+:root[data-theme="light"] .jobs-modal-form textarea {
+    border-color: #d8cde8;
+    color: #221933;
+    background: #f9f7fc;
+}
+
+:root[data-theme="light"] .jobs-page .jobs-applied-button {
+    border-color: #b7e4d3;
+    color: #047857;
+    background: #eafaf3;
+}
+
+@media (max-width: 720px) {
+    .jobs-page {
+        padding: 18px 16px;
+    }
+
+    .jobs-modal {
+        padding: 20px;
+    }
+}

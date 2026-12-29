@@ -1,10 +1,11 @@
 
 import { useEffect, useState } from "react";
 import {
-    ArrowUpRight, BriefcaseBusiness, Bell, Sparkles,
+    ArrowUpRight, BriefcaseBusiness, Bell, Compass,
     Clock3, RefreshCw,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import hirecruxLogo from "../assets/hirecruxLogo.png";
 import { jobApi, notificationApi } from "../lib/api";
 import "./DashboardPage.css";
 
@@ -92,7 +93,7 @@ export default function DashboardPage() {
             <section className="hero-banner">
                 <div className="hero-copy">
           <span className="hero-tag">
-            <Sparkles size={14} /> YOUR NEXT CHAPTER
+            <Compass size={14} /> YOUR NEXT CHAPTER
           </span>
                     <h2>Good people build great things.</h2>
                     <p>
@@ -107,7 +108,9 @@ export default function DashboardPage() {
                 <div className="hero-art" aria-hidden="true">
                     <div className="hero-ring ring-a" />
                     <div className="hero-ring ring-b" />
-                    <div className="hero-star"><Sparkles size={38} /></div>
+                    <div className="hero-star">
+                        <img src={hirecruxLogo} alt="" />
+                    </div>
                 </div>
             </section>
 

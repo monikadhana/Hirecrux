@@ -7,6 +7,5 @@ import java.util.List;
 
 public interface AssignAssessmentService {
     AssignAssessmentResponse assignAssessment(AssignAssessmentRequest request);
-    List<AssignAssessmentResponse> getMyAssessments();
 
 }

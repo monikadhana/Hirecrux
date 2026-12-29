@@ -10,4 +10,5 @@ import java.util.List;
 @Repository
 public interface AssessmentQuestionRepository extends JpaRepository<AssessmentQuestion, Integer> {
     List<AssessmentQuestion> findByAssessment(Assessment assessment);
+    List<AssessmentQuestion> findByAssessmentOrderByQuestionOrderAscQuestionIdAsc(Assessment assessment);
 }

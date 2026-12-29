@@ -23,10 +23,4 @@ public class AssignAssessmentController {
         AssignAssessmentResponse response = assignAssessmentService.assignAssessment(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-
-    @GetMapping("/my-assessment")
-    public ResponseEntity<List<AssignAssessmentResponse>>  getMyAssessments(){
-        List<AssignAssessmentResponse> response = assignAssessmentService.getMyAssessments();
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
 }

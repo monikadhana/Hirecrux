@@ -2,26 +2,39 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
-    LayoutDashboard, BriefcaseBusiness, Users, FileText,
-    ClipboardCheck, Bell, Sun, Moon, LogOut, Menu, X, Sparkles,
+    LayoutDashboard,
+    BriefcaseBusiness,
+    Users,
+    FileText,
+    ClipboardCheck,
+    Bell,
+    Sun,
+    Moon,
+    LogOut,
+    Menu,
+    X,
+    CalendarDays,
+    CalendarClock,
 } from "lucide-react";
-
-const navItems = [
-    { label: "Overview", path: "/dashboard", icon: LayoutDashboard },
-    { label: "Jobs", path: "/jobs", icon: BriefcaseBusiness },
-    { label: "Applications", path: "/applications", icon: FileText },
-    { label: "Assessments", path: "/assessments", icon: ClipboardCheck },
-    { label: "Candidate Profile", path: "/profile", icon: Users },
-    { label: "Notifications", path: "/notifications", icon: Bell },
-];
+import hirecruxLogo from "../assets/hirecruxLogo.png";
 
 export default function AppLayout() {
     const navigate = useNavigate();
-    const user = JSON.parse(localStorage.getItem("hirecrux_user") || "{}");
+
+    const user = JSON.parse(
+        localStorage.getItem("hirecrux_user") || "{}"
+    );
+
+    const role = String(user.role || "")
+        .replace(/^ROLE_/, "")
+        .toUpperCase();
+
+    const isHR = role === "HR";
 
     const [theme, setTheme] = useState(
         () => localStorage.getItem("hirecrux_theme") || "dark"
     );
+
     const [mobileOpen, setMobileOpen] = useState(false);
 
     useEffect(() => {
@@ -42,6 +55,33 @@ export default function AppLayout() {
         .join("")
         .toUpperCase();
 
+    const navItems = [
+        { label: "Overview", path: "/dashboard", icon: LayoutDashboard },
+        { label: "Jobs", path: "/jobs", icon: BriefcaseBusiness },
+        { label: "Applications", path: "/applications", icon: FileText },
+        {label: "Assessments", path: isHR ? "/assessments" : "/my-assessments", icon: ClipboardCheck,},
+        // HR only
+        ...(isHR
+            ? [
+                {
+                    label: "Interview Dashboard",
+                    path: "/interview-dashboard",
+                    icon: CalendarDays,
+                },
+            ]
+            : []),
+
+        // HR and Candidate
+        {
+            label: "Interviews",
+            path: "/interviews",
+            icon: CalendarClock,
+        },
+
+        { label: "Candidate Profile", path: "/profile", icon: Users },
+        { label: "Notifications", path: "/notifications", icon: Bell },
+    ];
+
     return (
         <div className="app-shell">
             {mobileOpen && (
@@ -54,8 +94,11 @@ export default function AppLayout() {
 
             <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
                 <div className="sidebar-brand">
-                    <span className="brand-mark"><Sparkles size={21} /></span>
+                    <span className="brand-mark">
+                        <img src={hirecruxLogo} alt="HireCrux Logo" />
+                    </span>
                     <span>HireCrux</span>
+
                     <button
                         className="icon-button mobile-close"
                         onClick={() => setMobileOpen(false)}
@@ -85,9 +128,13 @@ export default function AppLayout() {
 
                 <div className="sidebar-bottom">
                     <div className="sidebar-tip">
-                        <Sparkles size={18} />
+                        <span className="sidebar-tip-logo">
+                            <img src={hirecruxLogo} alt="" aria-hidden="true" />
+                        </span>
                         <strong>Great teams start here.</strong>
-                        <p>Every great hire begins with the right opportunity.</p>
+                        <p>
+                            Every great hire begins with the right opportunity.
+                        </p>
                     </div>
 
                     <button className="logout-button" onClick={logout}>
@@ -108,25 +155,35 @@ export default function AppLayout() {
 
                     <div className="topbar-label">
                         <span className="topbar-overline">YOUR WORKSPACE</span>
-                        <span className="topbar-title">Recruitment, reimagined.</span>
+                        <span className="topbar-title">
+                            Recruitment, reimagined.
+                        </span>
                     </div>
 
                     <div className="topbar-actions">
                         <button
                             className="theme-button"
-                            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                            onClick={() =>
+                                setTheme(theme === "dark" ? "light" : "dark")
+                            }
                             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
                             title="Switch theme"
                         >
-                            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-                            <span>{theme === "dark" ? "Light" : "Dark"}</span>
+                            {theme === "dark" ? (
+                                <Sun size={18} />
+                            ) : (
+                                <Moon size={18} />
+                            )}
+                            <span>
+                                {theme === "dark" ? "Light" : "Dark"}
+                            </span>
                         </button>
 
                         <div className="user-chip">
                             <div className="avatar">{initials}</div>
                             <div className="user-chip-text">
                                 <strong>{user.fullName || "Welcome"}</strong>
-                                <span>{user.role || "USER"}</span>
+                                <span>{role || "USER"}</span>
                             </div>
                         </div>
                     </div>

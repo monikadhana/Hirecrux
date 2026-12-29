@@ -64,6 +64,10 @@ public class AssessmentAnswerServiceImpl implements AssessmentAnswerService {
             throw new InvalidOperationException("Answers can only be submitted for an in-progress assessment");
         }
 
+        if (attempt.getStartedAt() == null) {
+            throw new InvalidOperationException("Assessment start time is missing");
+        }
+
         LocalDateTime deadline = attempt.getStartedAt()
                 .plusMinutes(
                         attempt.getAssignment()

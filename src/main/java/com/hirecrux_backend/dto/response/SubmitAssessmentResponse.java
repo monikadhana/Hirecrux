@@ -1,4 +1,3 @@
-
 package com.hirecrux_backend.dto.response;
 
 import lombok.Builder;
@@ -19,4 +18,6 @@ public class SubmitAssessmentResponse {
     private Integer totalMarks;
     private BigDecimal percentage;
     private String result;
+    private Boolean timeExpired;
+    private Boolean pendingManualGrading;
 }

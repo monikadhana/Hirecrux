@@ -109,7 +109,20 @@
 }
 
 .auth-page .auth-visual .brand-mark {
-    color: #fff;
+    border-color: rgba(124, 58, 237, 0.3);
+    background: #ffffff;
+}
+
+@media (max-width: 520px) {
+    .auth-page .auth-form-panel {
+        padding: 18px 14px;
+    }
+
+    .auth-page .auth-form-wrap {
+        width: 100%;
+        padding: 24px 20px;
+        border-radius: 18px;
+    }
 }
 
 .auth-page .mobile-brand {
