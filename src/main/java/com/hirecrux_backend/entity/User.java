@@ -5,6 +5,7 @@ import com.hirecrux_backend.enums.UserRole;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Data
@@ -28,6 +29,7 @@ public class User {
     private String phone;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "role")
     private UserRole role;
 
     @Column(name = "is_verified")
@@ -39,4 +41,9 @@ public class User {
     @Column(name = "updated_at", insertable = false, updatable = false)
     private LocalDateTime updatedAt;
 
+    @OneToMany(mappedBy = "hr")
+    private List<Job> jobs;
+
+    @OneToMany(mappedBy = "interviewer")
+    private List<Interview> interviews;
 }
